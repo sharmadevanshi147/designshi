@@ -1,7 +1,7 @@
 /* ═══════════════════════════════════════════════════════════
    PORTFOLIO — Design Tokens
    Palette: Pink · Beige · Black — no purple ever.
-   2 fonts: Playfair Display (display) + DM Sans (body)
+   Type: Bricolage Grotesque (headlines) · Fraunces italic (accents) · DM Sans (body)
 ═══════════════════════════════════════════════════════════ */
 
 /* ── LIGHT (default, cream) ── */
@@ -16,6 +16,8 @@
   --color-ink-10:    rgba(21, 21, 22, 0.08);
 
   --color-accent:    #EA5DB4;
+  --color-accent-strong: #A11A70;
+  --color-accent-text: #B3247F;   /* pink that stays readable as text */
   --color-accent-lt: rgba(234, 93, 180, 0.12);
 
   --color-line:      rgba(212, 195, 175, 0.35);
@@ -51,6 +53,8 @@
   --color-ink-10:    rgba(240, 237, 230, 0.08);
 
   --color-accent:    #F472B6;
+  --color-accent-strong: #FFC4E1;
+  --color-accent-text: #F472B6;
   --color-accent-lt: rgba(244, 114, 182, 0.15);
 
   --color-line:      rgba(255, 255, 255, 0.07);
@@ -86,6 +90,8 @@
   --color-ink-10:    rgba(45, 27, 0, 0.08);
 
   --color-accent:    #C4622D;
+  --color-accent-strong: #7A3310;
+  --color-accent-text: #9A4518;
   --color-accent-lt: rgba(196, 98, 45, 0.12);
 
   --color-line:      rgba(160, 130, 90, 0.38);
@@ -106,14 +112,16 @@
   --shadow-float:    0 6px 24px rgba(45,27,0,0.12), 0 2px 6px rgba(45,27,0,0.07);
 }
 
-/* ── Typography — 2 fonts only ── */
+/* ── Typography ── */
 :root {
+  --font-headline: 'Bricolage Grotesque', system-ui, sans-serif;
+  --font-mono:     'DM Mono', ui-monospace, Menlo, monospace;
   --font-display:  'Fraunces', Georgia, 'Times New Roman', serif;
   --font-body:     'DM Sans', system-ui, -apple-system, sans-serif;
   --font-plex:     'DM Sans', system-ui, -apple-system, sans-serif;
 
   /* — Legacy aliases so old component refs still resolve — */
-  --font-syne:    var(--font-display);
+  --font-syne:    var(--font-headline);
   --font-darker:  var(--font-display);
   --font-serif:   var(--font-display);
   --font-dm:      var(--font-body);
@@ -132,7 +140,7 @@
   /* Home-page section titles (About, Projects, Life, Process, Experience,
      Turning Briefs). One scale, defined once — these had drifted to five
      different clamps rendering at three sizes. */
-  --size-section-title: clamp(2.5rem, 5.5vw, 5rem);
+  --size-section-title: clamp(2.75rem, 7vw, 6rem);
 
   /* ── Spacing ── */
   --space-4:  16px; --space-6:  24px; --space-8:  32px;

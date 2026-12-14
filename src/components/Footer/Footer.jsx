@@ -1,145 +1,181 @@
-import { useState, useCallback } from 'react'
-import { motion } from 'framer-motion'
+import { useCallback, useEffect, useRef, useState } from 'react'
+import { AnimatePresence, motion, useAnimationControls, useInView, useReducedMotion } from 'framer-motion'
+import { PERSON, asset } from '../../data/content'
 import styles from './Footer.module.css'
 
-/* ── Copy-to-clipboard row ── */
-function CopyItem({ value, display, icon }) {
-  const [copied, setCopied] = useState(false)
-
-  const copy = useCallback(async () => {
-    try {
-      await navigator.clipboard.writeText(value)
-    } catch {
-      const el = document.createElement('textarea')
-      el.value = value
-      document.body.appendChild(el)
-      el.select()
-      document.execCommand('copy')
-      document.body.removeChild(el)
-    }
-    setCopied(true)
-    setTimeout(() => setCopied(false), 5000)
-  }, [value])
-
-  return (
-    <div className={styles.copyRow}>
-      <span className={styles.copyIcon}>{icon}</span>
-      <span className={styles.copyValue}>{display}</span>
-      <button
-        className={`${styles.copyBtn} ${copied ? styles.copyDone : ''}`}
-        onClick={copy}
-        aria-label={copied ? 'Copied!' : `Copy ${display}`}
-      >
-        {copied
-          ? <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round"><polyline points="20 6 9 17 4 12"/></svg>
-          : <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
-        }
-      </button>
-    </div>
-  )
-}
-
-/* ── "Devanshi Sharma" with letter-bounce on hover ── */
+const HELLO = 'Hope you enjoyed my work, this is for you.'
 const NAME = 'Devanshi Sharma'
+const PINKS = ['#F472B6', '#FFFFFF', '#FBC4DE']
 
-function BounceName() {
-  const [hovered, setHovered] = useState(false)
+/* Letters jump one after another: once on arrival, then on hover. A jump in
+   progress always finishes first, so moving the mouse can't keep restarting it. */
+function JumpingName({ awake }) {
+  const reduce = useReducedMotion()
+  const letters = useAnimationControls()
+  const busy = useRef(false)
+
+  const jump = useCallback(async () => {
+    if (busy.current || reduce) return
+    busy.current = true
+    await letters.start(i => ({
+      y: ['0em', '-0.2em', '0em'],
+      color: ['#FFFFFF', PINKS[i % 3], '#FFFFFF'],
+      transition: { duration: 0.6, delay: i * 0.04, ease: 'easeInOut' },
+    }))
+    busy.current = false
+  }, [letters, reduce])
+
+  useEffect(() => {
+    if (!awake) return
+    const t = setTimeout(jump, 1900)
+    return () => clearTimeout(t)
+  }, [awake, jump])
 
   return (
-    <h2
-      className={styles.contactHeading}
-      onMouseEnter={() => setHovered(true)}
-      onMouseLeave={() => setHovered(false)}
-      aria-label={NAME}
-    >
+    <p className={styles.mega} onPointerEnter={jump} aria-hidden="true">
       {NAME.split('').map((ch, i) => (
         <motion.span
           key={i}
-          className={`${styles.nameLetter}${ch === ' ' ? ' ' + styles.nameSpace : ''}`}
-          animate={hovered
-            ? { y: [0, -10, 0], color: i % 3 === 0 ? '#EA5DB4' : i % 3 === 1 ? '#fff' : 'rgba(255,255,255,0.7)' }
-            : { y: 0, color: '#fff' }
-          }
-          transition={{
-            duration: 0.45,
-            delay: i * 0.04,
-            ease: [0.16, 1, 0.3, 1],
-          }}
+          custom={i}
+          animate={letters}
         >
-          {ch === ' ' ? ' ' : ch}
+          {ch === ' ' ? '\u00A0' : ch}
         </motion.span>
       ))}
-    </h2>
+    </p>
+  )
+}
+
+/* Walks in along the top of the name, then stands and breathes. It hops only when
+   someone clicks it or copies the email. */
+function Kitty({ awake, hops, saying, onPet }) {
+  const reduce = useReducedMotion()
+  const hop = useAnimationControls()
+
+  useEffect(() => {
+    if (!hops || reduce) return
+    hop.start({
+      y: ['0%', '0%', '-22%', '0%', '0%'],
+      scaleY: [1, 0.93, 1.03, 0.95, 1],
+      transition: { duration: 0.75, times: [0, 0.18, 0.48, 0.8, 1], ease: 'easeInOut' },
+    })
+  }, [hops, hop, reduce])
+
+  return (
+    <motion.button
+      type="button"
+      className={styles.kitty}
+      onClick={onPet}
+      aria-label="Pet the kitty"
+      initial={reduce ? false : { x: '160%', opacity: 0 }}
+      animate={awake ? { x: '0%', opacity: 1 } : undefined}
+      transition={{ duration: 1.5, ease: 'easeOut', delay: 0.3 }}
+    >
+      {/* waddle while walking in */}
+      <motion.span
+        className={styles.layer}
+        animate={awake && !reduce ? { rotate: [0, -4, 4, -4, 4, -2, 0] } : undefined}
+        transition={{ duration: 1.5, delay: 0.3 }}
+      >
+        <motion.span className={styles.layer} animate={hop}>
+          <img className={styles.breathe} src={asset('img/misc/flower-kitty.webp')} alt="" width="1170" height="964" loading="lazy" />
+        </motion.span>
+      </motion.span>
+
+      <AnimatePresence>
+        {awake && (
+          <motion.span
+            key={saying}
+            className={styles.bubble}
+            initial={{ scale: 0, rotate: 8 }}
+            animate={{ scale: 1, rotate: -4 }}
+            exit={{ scale: 0 }}
+            transition={{ type: 'spring', stiffness: 300, damping: 17, delay: saying === HELLO ? 1.7 : 0 }}
+          >
+            {saying}
+          </motion.span>
+        )}
+      </AnimatePresence>
+
+      {/* a few petals shaken loose by each hop */}
+      {hops > 0 && !reduce && (
+        <span key={hops} className={styles.petals} aria-hidden="true">
+          {[0, 1, 2, 3, 4, 5].map(i => (
+            <motion.i
+              key={i}
+              initial={{ x: 0, y: 0, opacity: 0, rotate: 0 }}
+              animate={{ x: -50 + i * 22, y: [0, -46 - (i % 3) * 14, 44], opacity: [0, 1, 0], rotate: 220 - i * 70 }}
+              transition={{ duration: 1.35, delay: 0.25 + i * 0.03, ease: 'easeOut' }}
+            />
+          ))}
+        </span>
+      )}
+    </motion.button>
   )
 }
 
 export default function Footer() {
-  const year = new Date().getFullYear()
+  const stageRef = useRef(null)
+  const awake = useInView(stageRef, { once: true, margin: '0px 0px -12% 0px' })
+  const [hops, setHops] = useState(0)
+  const [saying, setSaying] = useState(HELLO)
+  const [copied, setCopied] = useState(false)
+
+  const copy = async () => {
+    try {
+      await navigator.clipboard.writeText(PERSON.email)
+      setCopied(true)
+      setSaying('talk soon!')
+      setHops(n => n + 1)
+      setTimeout(() => { setCopied(false); setSaying(HELLO) }, 4000)
+    } catch {
+      window.location.href = `mailto:${PERSON.email}`
+    }
+  }
 
   return (
-    <footer className={styles.footer} id="contact" aria-label="Contact and footer">
-
-      {/* ── Contact block ── */}
-      <div className={styles.contact}>
-
-        <p className={styles.contactEyebrow}>
-          Thanks for taking a sneak peek into my work, leave a message to explore the canvas with me.
+    <footer className={styles.footer} id="contact" data-nav="dark" aria-labelledby="contact-title">
+      <div className={styles.inner}>
+        <h2 id="contact-title" className={styles.heading}>
+          Let’s write the <span className="serif">next chapter</span>.
+        </h2>
+        <p className={styles.sub}>
+          Thanks for taking a sneak peek into my work. Leave a message to explore the canvas with me.
         </p>
 
-        <span className={styles.nameAnchor}>
-          <BounceName />
-          {/* Sticker: absolute, so it still claims no vertical space */}
-          <img
-            src="/designshi/flower-kitty.svg"
-            alt=""
-            aria-hidden="true"
-            className={styles.kittySticker}
-            loading="lazy"
-          />
-        </span>
-
-        <div className={styles.contactItems}>
-          <CopyItem
-            value="designshi186@gmail.com"
-            display="designshi186@gmail.com"
-            icon="✉︎"
-          />
-        </div>
-      </div>
-
-      <div className={styles.divider} />
-
-      {/* ── Bottom row ── */}
-      <div className={styles.bottom}>
-        <div className={styles.brand}>
-          <span className={styles.brandName}>Devanshi Sharma</span>
-          <span className={styles.brandSub}>Product Designer · Healthcare UX</span>
-        </div>
-
-        <p className={styles.note}>
-          Designed with care —{' '}
-          <em>pursuing each workflow like a dream ✦</em>
-        </p>
-
-        <div className={styles.socials}>
-          <a
-            href="https://linkedin.com/in/devanshi-sharma-746470213"
-            target="_blank"
-            rel="noopener noreferrer"
-            className={styles.socialLink}
-            aria-label="LinkedIn"
-          >
-            <span className={styles.socialIcon}>in</span>
-            <span className={styles.socialLabel}>LinkedIn</span>
+        <div className={styles.row}>
+          <a className={styles.hi} href={`mailto:${PERSON.email}`} aria-label={`Email ${PERSON.email}`}>
+            <span className={styles.ring} aria-hidden="true" />
+            <span>Say<br />hi</span>
           </a>
+
+          <div className={styles.links}>
+            <button type="button" className={styles.link} onClick={copy}>
+              <span>Email</span><b>{PERSON.email}</b><i role="status">{copied ? 'Copied' : 'Copy'}</i>
+            </button>
+            <a className={styles.link} href="https://linkedin.com/in/devanshi-sharma-746470213" target="_blank" rel="noopener noreferrer">
+              <span>LinkedIn</span><b>devanshi-sharma</b><i aria-hidden="true">↗</i>
+            </a>
+            <a className={styles.link} href="https://github.com/sharmadevanshi147" target="_blank" rel="noopener noreferrer">
+              <span>GitHub</span><b>sharmadevanshi147</b><i aria-hidden="true">↗</i>
+            </a>
+            <a className={styles.link} href={PERSON.resume} target="_blank" rel="noopener noreferrer">
+              <span>Résumé</span><b>Open the PDF</b><i aria-hidden="true">↗</i>
+            </a>
+          </div>
         </div>
       </div>
 
-      <div className={styles.copyright}>
-        <p>© {year} Devanshi Sharma. Crafted with heart.</p>
-        <p className={styles.location}>Pune, India 📍</p>
+      <div ref={stageRef} className={styles.stage}>
+        <Kitty awake={awake} hops={hops} saying={saying} onPet={() => setHops(n => n + 1)} />
+        <JumpingName awake={awake} />
       </div>
 
+      <div className={styles.foot}>
+        <span>© {new Date().getFullYear()} Devanshi Sharma</span>
+        <span>Designed with care, pursuing each workflow like a dream</span>
+        <span>Pune, India</span>
+      </div>
     </footer>
   )
 }

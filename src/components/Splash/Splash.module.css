@@ -1,0 +1,91 @@
+/* Above the page and photo viewer, below the custom cursor (9998+) */
+.splash {
+  position: fixed;
+  inset: 0;
+  z-index: 9500;
+  overflow: hidden;
+  perspective: 2200px;
+  perspective-origin: 50% 50%;
+}
+.splash[data-phase='open'] { pointer-events: none; }
+
+/* ── Ruled paper, bound on the left ── */
+.sheet {
+  position: absolute;
+  inset: 0;
+  transform-origin: 0 50%;
+  backface-visibility: hidden;
+  background-color: var(--color-bg);
+  background-image:
+    linear-gradient(90deg, transparent clamp(27px, 7vw, 95px), var(--color-accent) 0, transparent calc(clamp(27px, 7vw, 95px) + 1.5px)),
+    linear-gradient(to bottom, transparent calc(var(--line-gap) - 1px), var(--color-line) 0);
+  background-size: 100% 100%, 100% var(--line-gap);
+}
+.under { background-color: var(--color-about-bg); }
+
+/* Paper darkens as it lifts away from the light */
+.sheet::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  background: linear-gradient(90deg, rgba(0, 0, 0, 0.3), rgba(0, 0, 0, 0.04) 45%, rgba(0, 0, 0, 0.14));
+}
+
+/* Shadow the turning page casts on the one below */
+.shade { position: absolute; inset: 0; opacity: 0; background: linear-gradient(90deg, rgba(0, 0, 0, 0.38), rgba(0, 0, 0, 0.08)); }
+
+/* 1.1s + 0.2s delay: keep TURN_MS in Splash.jsx just above the total */
+[data-phase='open'] .sheet { animation: turn 1.1s cubic-bezier(0.6, 0.02, 0.25, 1) forwards; }
+[data-phase='open'] .sheet::after { animation: dim 1.1s ease-in forwards; }
+[data-phase='open'] .under,
+[data-phase='open'] .under::after { animation-delay: 0.2s; }
+[data-phase='open'] .shade { animation: lift 1.1s 0.2s ease-out backwards; }
+
+@keyframes turn { to { transform: rotateY(-100deg); } }
+@keyframes dim  { to { opacity: 1; } }
+@keyframes lift { from { opacity: 1; } to { opacity: 0; } }
+
+/* ── The name, underlined in pencil ── */
+.center {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+}
+.name {
+  font-family: var(--font-headline);
+  font-size: clamp(3.75rem, 11vw, 9rem);
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: -0.055em;
+  white-space: nowrap;
+  color: var(--color-ink);
+}
+.name em {
+  padding: 0 0.04em;
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-variation-settings: 'SOFT' 100, 'WONK' 1;
+  letter-spacing: -0.03em;
+  color: var(--color-accent);
+}
+
+.pencil { width: 0; min-width: 100%; margin-top: 22px; overflow: visible; }
+.stroke { fill: none; stroke: var(--color-accent); stroke-width: 3.5; stroke-linecap: round; stroke-dasharray: 1; }
+.wood   { fill: #EBCFA4; }
+.lead   { fill: #2A2525; }
+.body   { fill: #F2C14E; }
+.rubber { fill: #EA8FB8; }
+
+.status {
+  display: flex;
+  justify-content: space-between;
+  width: 100%;
+  margin-top: 18px;
+  font-family: var(--font-body);
+  font-size: 1rem;
+  font-variant-numeric: tabular-nums;
+  color: var(--color-ink-70);
+}

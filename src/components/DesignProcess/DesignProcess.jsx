@@ -48,16 +48,17 @@ function StageCard({ stage, delay, inView, shouldReduce }) {
   return (
     <motion.div
       className={`${styles.stageCard} ${stage.above ? styles.above : styles.below}`}
+      style={{ '--c': stage.color }}
       initial={shouldReduce ? false : { opacity: 0, y: stage.above ? 24 : -24 }}
       animate={inView || shouldReduce ? { opacity: 1, y: 0 } : {}}
       transition={{ duration: 0.6, ease: EXPO, delay }}
     >
       <div className={styles.cardInner}>
         <div className={styles.cardTop}>
-          <span className={styles.stageNum} style={{ color: stage.color }}>{stage.num}</span>
+          <span className={styles.stageNum}>{stage.num}</span>
           <span className={styles.stageEmoji}>{stage.emoji}</span>
         </div>
-        <h3 className={styles.stageName} style={{ color: stage.color }}>{stage.name}</h3>
+        <h3 className={styles.stageName}>{stage.name}</h3>
         <p className={styles.stageDesc}>{stage.desc}</p>
       </div>
       {/* Connector line from card to wave dot */}
@@ -85,7 +86,7 @@ export default function DesignProcess() {
           animate={inView || shouldReduce ? { opacity: 1, y: 0 } : {}}
           transition={{ duration: 0.7, ease: EXPO, delay: 0.08 }}
         >
-          The Process
+          From blank page to <span className="serif">shipped</span>.
         </motion.h2>
       </div>
 
@@ -134,7 +135,7 @@ export default function DesignProcess() {
               style={{
                 left: `${(DOT_POSITIONS[i][0] / 1200) * 100}%`,
                 top: `${(DOT_POSITIONS[i][1] / 120) * 100}%`,
-                background: stage.color,
+                '--c': stage.color,
               }}
               initial={shouldReduce ? false : { scale: 0, opacity: 0 }}
               animate={inView || shouldReduce ? { scale: 1, opacity: 1 } : {}}

@@ -1,0 +1,60 @@
+/* ═══════════════════════════════════════════════════════════
+   MATERIALS — what the cards are made of.
+   One lamp, above and slightly to the left: top edges catch light,
+   bottom edges fall into shade, shadows drop down and to the right.
+═══════════════════════════════════════════════════════════ */
+:root {
+  --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='g' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.75' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .35 0 0 0 0 .26 0 0 0 0 .16 0 0 0 .55 -.17'/%3E%3C/filter%3E%3Crect width='220' height='220' filter='url(%23g)' opacity='.42'/%3E%3C/svg%3E");
+
+  --paper-tone: #FFFAEE;
+  --paper-fill: var(--grain), linear-gradient(168deg, #FFFEFA, #FFFAEE 45%, #F8EFDD);
+  --paper-under: #F6ECD9;                      /* the sheets beneath */
+  --paper-rim: rgba(122, 92, 54, 0.26);
+  --paper-light: rgba(255, 255, 255, 0.95);
+  --paper-crease: rgba(122, 92, 54, 0.2);
+  --print: #FFFEFB;                            /* photo paper */
+
+  --drop-low: 0 1px 1px rgba(84, 58, 26, 0.16), 2px 5px 9px -2px rgba(84, 58, 26, 0.18), 4px 16px 26px -12px rgba(84, 58, 26, 0.26);
+  --drop-high: 0 1px 1px rgba(84, 58, 26, 0.14), 4px 12px 18px -4px rgba(84, 58, 26, 0.2), 8px 34px 46px -18px rgba(84, 58, 26, 0.36);
+}
+:root[data-theme="dark"] {
+  --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='g' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.75' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 .93 0 0 0 0 .84 0 0 0 .55 -.17'/%3E%3C/filter%3E%3Crect width='220' height='220' filter='url(%23g)' opacity='.17'/%3E%3C/svg%3E");
+
+  --paper-tone: #1D1A17;
+  --paper-fill: var(--grain), linear-gradient(168deg, #26221E, #1D1A17 45%, #171412);
+  --paper-under: #14110F;
+  --paper-rim: rgba(240, 225, 205, 0.15);
+  --paper-light: rgba(255, 240, 220, 0.2);
+  --paper-crease: rgba(0, 0, 0, 0.5);
+  --print: #EFEAE0;
+
+  --drop-low: 0 1px 1px rgba(0, 0, 0, 0.6), 2px 5px 9px -2px rgba(0, 0, 0, 0.6), 4px 16px 26px -12px rgba(0, 0, 0, 0.8);
+  --drop-high: 0 1px 1px rgba(0, 0, 0, 0.6), 4px 12px 18px -4px rgba(0, 0, 0, 0.6), 8px 34px 46px -18px #000;
+}
+
+:root, :root[data-theme="dark"] {
+  --sheet: inset 0 1px 0 var(--paper-light), inset 0 0 0 1px var(--paper-rim);
+  /* A sheet with two more lying under it */
+  --stacked:
+    var(--sheet),
+    1px 5px 0 -1px var(--paper-under), 1px 5px 0 0 var(--paper-rim),
+    3px 10px 0 -2px var(--paper-under), 3px 10px 0 -1px var(--paper-rim),
+    var(--drop-high);
+}
+
+/* Washi tape: set --tape to its colour */
+.tape {
+  position: absolute;
+  z-index: 2;
+  top: -15px;
+  left: var(--tape-at, 50%);
+  width: 124px;
+  height: 31px;
+  transform: translateX(-50%) rotate(-1.5deg);
+  background:
+    linear-gradient(rgba(255, 255, 255, 0.34), transparent 22% 78%, rgba(0, 0, 0, 0.1)),
+    repeating-linear-gradient(90deg, rgba(255, 255, 255, 0.15) 0 2px, transparent 2px 5px),
+    color-mix(in srgb, var(--tape, var(--color-accent)) 66%, transparent);
+  /* Torn on a serrated cutter */
+  clip-path: polygon(0 0, 100% 0, 97% 10%, 100% 20%, 97% 30%, 100% 40%, 97% 50%, 100% 60%, 97% 70%, 100% 80%, 97% 90%, 100% 100%, 0 100%, 3% 90%, 0 80%, 3% 70%, 0 60%, 3% 50%, 0 40%, 3% 30%, 0 20%, 3% 10%);
+}

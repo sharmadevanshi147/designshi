@@ -1,0 +1,113 @@
+.player {
+  /* A reel is always a dark screen, in either theme */
+  --pink: #EA5DB4;
+  --ink: #12100F;
+  --on-ink: #F5ECE0;
+  --on-ink-70: rgba(245, 236, 224, .72);
+  --ink-line: rgba(245, 236, 224, .12);
+  font-family: var(--font-headline);
+  position: relative;
+  border-radius: 20px;
+  background: linear-gradient(165deg, #3A3532, #1D1A18 22%, #131110 75%, #2A2623);
+  padding: 14px;
+  box-shadow:
+    inset 0 1.5px 1px rgba(255, 255, 255, 0.34),
+    inset 0 -2px 2px rgba(0, 0, 0, 0.7),
+    inset 0 0 0 1px rgba(0, 0, 0, 0.6),
+    var(--drop-high);
+  color: var(--on-ink);
+}
+
+.chrome {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 2px 6px 10px;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: .12em;
+  text-transform: uppercase;
+  color: rgba(244, 238, 227, .55);
+  white-space: nowrap;
+  overflow: hidden;
+}
+.chrome span:last-child { overflow: hidden; text-overflow: ellipsis; }
+.rec { display: inline-flex; align-items: center; gap: 7px; color: rgba(244, 238, 227, .85); }
+.rec b { width: 7px; height: 7px; border-radius: 50%; background: rgba(244, 238, 227, .3); }
+.rec b.on { background: var(--pink); animation: blink 1s steps(2) infinite; }
+@keyframes blink { 50% { opacity: .15; } }
+
+.stage {
+  position: relative;
+  aspect-ratio: 16 / 10;
+  border-radius: 12px;
+  overflow: hidden;
+  background: #0f0d0d;
+  color: var(--on-ink);
+  /* The lip the glass sits in */
+  box-shadow: 0 0 0 2px #060505, 0 2.5px 0 1px rgba(255, 255, 255, 0.2);
+}
+/* Light across the glass */
+.stage::after {
+  content: '';
+  position: absolute;
+  z-index: 5;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  background: linear-gradient(118deg, rgba(255, 255, 255, 0.1), rgba(255, 255, 255, 0.03) 27%, transparent 27.3%);
+  box-shadow: inset 0 3px 9px rgba(0, 0, 0, 0.6);
+}
+.compact .stage { aspect-ratio: 4 / 3; }
+
+.scene { position: absolute; inset: 0; }
+
+.scan {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: repeating-linear-gradient(0deg, rgba(255, 255, 255, .025) 0 1px, transparent 1px 3px);
+  mix-blend-mode: overlay;
+}
+
+.controls { display: flex; align-items: center; gap: 12px; padding: 12px 4px 2px; }
+
+.play {
+  flex: none;
+  width: 34px;
+  height: 34px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: linear-gradient(#4A443F, #2A2623);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .35), 0 2px 3px #000, 0 0 0 1px #000;
+  color: var(--on-ink);
+  transition: background .2s;
+}
+.play:active { box-shadow: inset 0 2px 4px #000; transform: translateY(1px); }
+.play:hover { background: var(--pink); color: var(--ink); }
+
+.segments { flex: 1; display: flex; gap: 5px; }
+.seg {
+  flex: 1;
+  height: 18px;
+  display: flex;
+  align-items: center;
+}
+.seg::before { content: none; }
+.seg .fill {
+  display: block;
+  width: 100%;
+  height: 3px;
+  border-radius: 3px;
+  background: linear-gradient(90deg, var(--pink) 0 var(--p, 0%), rgba(244, 238, 227, .18) var(--p, 0%));
+}
+.fill[data-state='done'] { --p: 100%; }
+.fill[data-state='todo'] { --p: 0%; }
+.fill[data-state='hold'] { --p: 50%; }
+.fill[data-state='run'] { animation: grow linear forwards; }
+
+@property --p { syntax: '<percentage>'; inherits: false; initial-value: 0%; }
+@keyframes grow { from { --p: 0%; } to { --p: 100%; } }
+
+.seg:hover .fill { height: 5px; }

@@ -1,448 +1,200 @@
-/* ═══════════════════════════════════════════
-   BriefToExperience — Napkin → Monitor reveal
-═══════════════════════════════════════════ */
-
-.section {
-  width: 100%;
-  min-height: 100svh;
-  background: #0A0A0A;
+/* Always dark, in every theme. Tall, so the scene has scroll distance to play in. */
+.section { position: relative; height: 420vh; background: #0A0A0A; color: #F0EDE6; }
+.pin {
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  height: 100svh;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  padding: 96px 60px;
-  position: relative;
-  overflow: hidden;
-  gap: 56px;
+  padding-top: var(--navbar-height);
+  overflow: clip;
 }
+.static { height: auto; }
+.static .pin { position: relative; }
 
-/* ambient glow behind the stage */
 .glow {
   position: absolute;
-  width: 600px;
-  height: 600px;
-  border-radius: 50%;
-  background: radial-gradient(circle, rgba(234,93,180,0.08) 0%, transparent 70%);
-  pointer-events: none;
-  top: 50%;
-  left: 50%;
-  transform: translate(-50%, -50%);
+  inset: 0;
+  background: radial-gradient(42% 46% at 50% 42%, rgba(234, 93, 180, 0.2), transparent 72%);
 }
 
-/* ── Stage (holds napkin or monitor) ── */
+/* ── Stage: 1em = 1% of the laptop's width ── */
 .stage {
-  width: 100%;
-  max-width: 860px;
-  min-height: 480px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  perspective: 1400px;
+  --w: min(660px, 76vw, 69vh);
+  flex: none;
+  width: 100em;
+  height: 76em;
+  font-size: calc(var(--w) / 100);
+  display: grid;
+  place-items: center;
+  perspective: 230em;
+  perspective-origin: 50% 30%;
 }
+.laptop, .base, .lid { transform-style: preserve-3d; }
+.laptop { position: relative; width: 100em; height: 64em; will-change: transform; }
+.base, .deck, .under, .lid, .cover, .screen { position: absolute; inset: 0; }
 
-/* ════════════════════════
-   NAPKIN
-════════════════════════ */
-.napkin {
-  position: relative;
-  width: 100%;
-  max-width: 640px;
-  background: #FFFEF9;
-  border-radius: 4px;
-  padding: 40px 44px 52px;
-  box-shadow:
-    0 2px 4px rgba(0,0,0,0.04),
-    0 8px 24px rgba(0,0,0,0.10),
-    0 24px 56px rgba(0,0,0,0.12);
-  transform-origin: center center;
-}
+/* ── Base: a thin box ── */
+.deck, .under, .cover, .screen { border-radius: 2.4em; }
+.deck { background: linear-gradient(180deg, #A9A5A3, #C9C5C2 30%, #BDB9B6); }
+.under { transform: translateZ(-2.2em); background: #6E6A68; }
+.base i, .lid i { position: absolute; background: #8E8A87; }
+.front, .back { left: 2em; right: 2em; height: 2.2em; }
+.front { bottom: 0; transform-origin: 50% 100%; transform: rotateX(90deg); background: linear-gradient(#D8D4D1, #8E8A87) !important; }
+.back { top: 0; transform-origin: 50% 0; transform: rotateX(-90deg); }
+.left, .right { top: 2em; bottom: 2em; width: 2.2em; }
+.left { left: 0; transform-origin: 0 50%; transform: rotateY(90deg); }
+.right { right: 0; transform-origin: 100% 50%; transform: rotateY(-90deg); }
 
-.napkinInner {
-  width: 100%;
-  position: relative;
-}
-
-.sketchSvg {
-  width: 100%;
-  height: auto;
-  display: block;
-}
-
-/* torn corner fold (bottom-right) */
-.cornerFold {
+.keys {
   position: absolute;
-  bottom: 0; right: 0;
-  width: 32px; height: 32px;
-  background: linear-gradient(135deg, #FFFEF9 50%, rgba(0,0,0,0.08) 50%);
-  border-top-left-radius: 3px;
+  left: 8em;
+  right: 8em;
+  top: 6em;
+  height: 28em;
+  border-radius: 1em;
+  background:
+    repeating-linear-gradient(90deg, transparent 0 5.2em, #8F8B88 5.2em 6em),
+    repeating-linear-gradient(0deg, transparent 0 4.8em, #8F8B88 4.8em 5.6em),
+    #232021;
 }
-.cornerFold::after {
-  content: '';
-  position: absolute;
-  bottom: 0; right: 0;
-  width: 32px; height: 32px;
-  background: linear-gradient(135deg, transparent 50%, rgba(220,210,190,0.4) 50%);
-}
+.pad { position: absolute; left: 33em; right: 33em; bottom: 4em; height: 20em; border-radius: 1.2em; background: #B3AFAC; box-shadow: inset 0 0 0 0.25em #A19D9A; }
 
-/* ════════════════════════
-   MONITOR
-════════════════════════ */
-.monitorWrap {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  width: 100%;
-  max-width: 840px;
-}
+/* ── Lid: hinged along its top edge ── */
+.lid { transform-origin: 50% 0; }
+.lidFront { left: 2em; right: 2em; bottom: 0; height: 1.2em; transform-origin: 50% 100%; transform: rotateX(-90deg); }
+.lidLeft, .lidRight { top: 2em; bottom: 2em; width: 1.2em; }
+.lidLeft { left: 0; transform-origin: 0 50%; transform: rotateY(-90deg); }
+.lidRight { right: 0; transform-origin: 100% 50%; transform: rotateY(90deg); }
 
-.monitorFrame {
-  width: 100%;
-  background: #1C1C1E;
-  border-radius: 14px 14px 0 0;
-  overflow: hidden;
-  box-shadow:
-    0 0 0 1.5px rgba(255,255,255,0.06),
-    0 24px 64px rgba(0,0,0,0.6),
-    0 4px 16px rgba(0,0,0,0.3);
+.screen {
+  transform: rotateX(180deg);
+  padding: 2em;
+  background: #131112;
+  box-shadow: inset 0 0 0 0.35em #3A3637;
 }
-
-/* top chrome bar */
-.monitorBar {
-  height: 38px;
-  background: #2C2C2E;
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  padding: 0 16px;
-  border-bottom: 1px solid rgba(255,255,255,0.06);
-  flex-shrink: 0;
-}
-
-.trafficLights {
-  display: flex;
-  gap: 6px;
-  align-items: center;
-}
-
-.tlRed, .tlYellow, .tlGreen {
-  width: 12px; height: 12px;
-  border-radius: 50%;
-}
-.tlRed    { background: #FF5F57; }
-.tlYellow { background: #FFBD2E; }
-.tlGreen  { background: #28C840; }
-
-.urlBar {
-  flex: 1;
-  max-width: 240px;
-  height: 22px;
-  background: rgba(255,255,255,0.06);
-  border-radius: 6px;
-  margin: 0 auto;
-}
-
-/* ── Screen layout: sidebar + main ── */
-.screenLayout {
-  display: grid;
-  grid-template-columns: 176px 1fr;
-  min-height: 400px;
-  background: #0D1117;
-}
-
-/* Sidebar */
-.sidebar {
-  background: #161B22;
-  border-right: 1px solid rgba(255,255,255,0.06);
-  padding: 20px 16px;
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-}
-
-.sidebarLogo {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  margin-bottom: 20px;
-}
-
-.sidebarRow {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  padding: 6px 8px;
-  border-radius: 6px;
-}
-
-.sidebarDivider {
-  height: 1px;
-  background: rgba(255,255,255,0.06);
-  margin: 8px 0;
-}
-
-/* Main content */
-.mainContent {
-  padding: 20px 24px;
-  display: flex;
-  flex-direction: column;
-  gap: 16px;
-  overflow: hidden;
-}
-
-.pageHeader {
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: 16px;
-  padding-bottom: 16px;
-  border-bottom: 1px solid rgba(255,255,255,0.06);
-}
-
-/* stat cards */
-.statCards {
-  display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: 12px;
-}
-
-.statCard {
-  background: #161B22;
-  border: 1px solid rgba(255,255,255,0.06);
-  border-radius: 10px;
-  padding: 14px;
-}
-
-.statCardAccent {
-  background: rgba(234,93,180,0.08);
-  border-color: rgba(234,93,180,0.2);
-}
-
-/* chart + list */
-.chartRow {
-  display: grid;
-  grid-template-columns: 1fr 200px;
-  gap: 12px;
-  flex: 1;
-}
-
-.chartPanel {
-  background: #161B22;
-  border: 1px solid rgba(255,255,255,0.06);
-  border-radius: 10px;
-  padding: 14px;
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-}
-
-.chartHeader {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-}
-
-.chartBars {
-  flex: 1;
-  min-height: 80px;
-  display: flex;
-  align-items: flex-end;
-  gap: 8px;
-  padding: 0 4px;
-}
-
-.chartBar {
-  flex: 1;
-  background: linear-gradient(to top, rgba(234,93,180,0.5), rgba(234,93,180,0.2));
-  border-radius: 3px 3px 0 0;
-  transform-origin: bottom;
-}
-
-.listPanel {
-  background: #161B22;
-  border: 1px solid rgba(255,255,255,0.06);
-  border-radius: 10px;
-  padding: 14px;
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-}
-
-.listRows {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-}
-
-.listRow {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
-
-.listRowText {
-  flex: 1;
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-}
-
-/* ── Monitor stand ── */
-.stand {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-}
-
-.standNeck {
-  width: 20px;
-  height: 28px;
-  background: linear-gradient(to bottom, #2C2C2E, #3A3A3C);
-}
-
-.standBase {
-  width: 120px;
-  height: 10px;
-  background: linear-gradient(to bottom, #2C2C2E, #1C1C1E);
-  border-radius: 0 0 8px 8px;
-}
-
-/* ═══════════════
-   SKELETON ATOMS
-═══════════════ */
-.sk {
-  background: rgba(255,255,255,0.07);
-  overflow: hidden;
-  position: relative;
-  flex-shrink: 0;
-}
-
-.sk::after {
-  content: '';
+.cover { transform: translateZ(1.2em); background: linear-gradient(135deg, #D6D2CF, #A8A4A2 60%, #BFBBB8); }
+.emblem {
   position: absolute;
   inset: 0;
-  background: linear-gradient(
-    90deg,
-    transparent 0%,
-    rgba(255,255,255,0.06) 50%,
-    transparent 100%
-  );
-  background-size: 200% 100%;
-  animation: shimmer 1.8s ease-in-out infinite;
+  margin: auto;
+  width: 9em;
+  height: 9em;
+  border-radius: 50%;
+  background: radial-gradient(circle at 34% 28%, #FFB9DF, #EA5DB4 55%, #B3247F);
+  box-shadow: inset 0 0.2em 0.3em rgba(255, 255, 255, 0.5), 0 0.2em 0 rgba(255, 255, 255, 0.5), 0 -0.2em 0 rgba(0, 0, 0, 0.25);
 }
 
-.skAccent {
-  background: rgba(234,93,180,0.18);
+/* ── The notebook page lying on the lid ── */
+.paper {
+  position: absolute;
+  inset: -0.4em;
+  border-radius: 2em;
+  background:
+    linear-gradient(to bottom, transparent 4.2em, rgba(150, 130, 105, 0.22) 0) 0 2em / 100% 4.4em,
+    #FFFDF7;
+}
+.rings {
+  position: absolute;
+  left: 4em;
+  right: 4em;
+  top: -2.6em;
+  height: 5em;
+  background: radial-gradient(ellipse 0.9em 2.3em at 50% 50%, transparent 62%, #8B8785 64% 98%, transparent 100%) 0 0 / 5.11em 100%;
+}
+.sketch { position: absolute; inset: 3em 2em 1em; width: calc(100% - 4em); height: calc(100% - 4em); overflow: visible; }
+.sketch path {
+  --on: clamp(0, (var(--draw) - var(--at) * 0.8) * 5, 1);
+  fill: none;
+  stroke: #2B3A55;
+  stroke-width: 0.55;
+  stroke-linejoin: round;
+  stroke-dasharray: 1 2;
+  stroke-dashoffset: calc(1 - var(--on));
+}
+.sketch path:nth-child(2) { stroke-width: 1.6; stroke-linecap: round; stroke-dasharray: none; opacity: var(--on); }
+.sketch .pink { stroke: #EA5DB4; stroke-width: 0.9; }
+.sweep {
+  position: absolute;
+  left: -3em;
+  right: -3em;
+  height: 0.7em;
+  border-radius: 1em;
+  background: #EA5DB4;
+  box-shadow: 0 0 3em 0.8em rgba(234, 93, 180, 0.55);
 }
 
-.skAccent::after {
-  background: linear-gradient(
-    90deg,
-    transparent 0%,
-    rgba(234,93,180,0.15) 50%,
-    transparent 100%
-  );
-  background-size: 200% 100%;
-}
-
-@keyframes shimmer {
-  0%   { background-position: 200% 0; }
-  100% { background-position: -200% 0; }
-}
-
-/* ═══════════════════
-   TEXT REVEAL
-═══════════════════ */
-.reveal {
-  text-align: center;
+/* ── The product on screen. Same layout as the sketch. ── */
+.product {
+  --lit: clamp(0, var(--build) * 4, 1);
+  height: 100%;
   display: flex;
   flex-direction: column;
-  align-items: center;
-  gap: 14px;
+  padding: 0 3em 3em;
+  border-radius: 1em;
+  overflow: hidden;
+  background: #FFFAEE;
+  color: #151516;
+  opacity: var(--lit);
 }
+.bar { display: flex; align-items: center; gap: 0.9em; margin: 0 -3em; padding: 1.5em 2em; background: #F3EADA; }
+.bar i { position: static; width: 1.4em; height: 1.4em; border-radius: 50%; background: #FF6A5C; }
+.bar i:nth-child(2) { background: #F5B83D; }
+.bar i:nth-child(3) { background: #46B96B; }
+.lines { display: grid; gap: 1.5em; margin: 2.8em 0 2.6em; }
+.lines i { position: static; width: 44%; height: 3.4em; border-radius: 1em; background: linear-gradient(90deg, #151516 62%, #EA5DB4 62%); }
+.lines i + i { width: 28%; height: 1.6em; background: rgba(21, 21, 22, 0.2); }
 
-.eyebrow {
-  font-family: var(--font-body);
-  font-size: 0.8125rem;
-  font-weight: 500;
-  letter-spacing: 0.04em;
-  color: rgba(255,255,255,0.3);
+.tiles { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1.6em; }
+.tiles > div, .panels > div {
+  --in: clamp(0, (var(--build) - 0.2 - var(--n) * 0.09) * 4, 1);
+  opacity: var(--in);
+  transform: translateY(calc((1 - var(--in)) * 4em));
+  border: 0.2em solid rgba(21, 21, 22, 0.1);
+  border-radius: 1.6em;
+  background: #fff;
 }
+.tiles svg { display: block; width: 100%; height: 10em; fill: none; stroke-width: 5; stroke-linecap: round; }
 
+.panels { flex: 1; min-height: 0; display: grid; grid-template-columns: 1.85fr 1fr; gap: 1.6em; margin-top: 1.6em; }
+.panels > div { display: flex; flex-direction: column; padding: 1.5em 1.8em; overflow: hidden; }
+.chart svg { flex: 1; min-height: 0; width: 100%; overflow: visible; }
+.line { fill: none; stroke: #EA5DB4; stroke-width: 2.5; vector-effect: non-scaling-stroke; stroke-linejoin: round; }
+.area { fill: rgba(234, 93, 180, 0.16); }
+.panels .list { justify-content: space-evenly; }
+.list p { display: flex; align-items: center; gap: 1.2em; }
+.list i { position: static; flex: none; width: 4.4em; height: 4.4em; border-radius: 1.1em; }
+.list i + i { flex: 1; height: 1.5em; border-radius: 1em; background: rgba(21, 21, 22, 0.16); }
+.list p:nth-child(2) i + i { flex: 0.7; }
+
+/* ── The line slides out from under the laptop ── */
+.words { position: relative; margin-top: 2vh; z-index: 1; display: grid; justify-items: center; gap: clamp(14px, 2.4vh, 26px); padding: 0 20px; text-align: center; }
+.slot { overflow: hidden; padding: 0.1em 0.3em 0.5em; }
 .heading {
-  font-family: var(--font-display);
-  font-optical-sizing: auto;
-  font-size: var(--size-section-title);
-  font-weight: 400;
-  font-style: normal;
-  letter-spacing: 0;
-  line-height: 1.05;
+  font-family: var(--font-headline);
+  font-size: clamp(2.25rem, min(6.4vw, 9.5vh), 5.5rem);
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: -0.05em;
   color: #fff;
+  text-wrap: balance;
 }
-
-.sub {
-  font-family: var(--font-plex, 'DM Sans', sans-serif);
-  font-size: 1rem;
-  color: rgba(255,255,255,0.45);
-}
-
+.heading :global(.serif) { color: #F472B6; }
 .cta {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  padding: 14px 32px;
-  border-radius: 999px;
-  background: var(--color-accent, #EA5DB4);
-  color: #fff;
-  font-family: var(--font-plex, 'DM Sans', sans-serif);
-  font-size: 0.9375rem;
+  padding: 14px 30px;
+  border-radius: var(--radius-pill);
+  background: #F472B6;
+  color: #151516;
   font-weight: 600;
-  margin-top: 6px;
-  transition: transform 0.2s, box-shadow 0.2s, background 0.2s;
+  transition: background 0.2s;
 }
-
-.cta:hover {
-  transform: translateY(-3px) scale(1.03);
-  box-shadow: 0 8px 28px rgba(234,93,180,0.4);
-}
-
-/* ═══════════
-   RESPONSIVE
-═══════════ */
-@media (max-width: 900px) {
-  .section { padding: 72px 24px; }
-}
-
-/* Tablet only — the phone keeps the desktop composition (see below) */
-@media (min-width: 641px) and (max-width: 900px) {
-  .statCards { grid-template-columns: 1fr 1fr; }
-  .chartRow { grid-template-columns: 1fr; }
-  .listPanel { display: none; }
-  .screenLayout { grid-template-columns: 140px 1fr; }
-}
+.cta:hover { background: #fff; }
+.cta:focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
 
 @media (max-width: 640px) {
-  /* Scale the whole mockup down rather than reflowing it, so the screen keeps
-     the proportions it has on desktop instead of collapsing into a portrait
-     block. atan2/tan turns the two lengths into the unitless ratio zoom needs
-     (plain division of lengths is not); zoom, unlike transform, also shrinks
-     the layout box, so nothing below it gets pushed down. */
-  @supports (zoom: 1) {
-    .monitorWrap {
-      width: 840px;
-      max-width: none;
-      zoom: calc(tan(atan2(100vw - 48px, 840px)));
-    }
-  }
-
-  .stage { min-height: 320px; }
-}
-
-/* ── 14" laptops — see About.module.css. Content needs 723px before padding,
-   so 96px top and bottom pushed this well past a short viewport. */
-@media (max-height: 820px) {
-  .section {
-    min-height: 0;
-    padding: 56px 60px;
-    gap: 40px;
-  }
+  .section:not(.static) { height: 360vh; }
+  .stage { --w: min(84vw, 60vh); }
 }

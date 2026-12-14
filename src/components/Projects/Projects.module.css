@@ -1,249 +1,116 @@
-/* ══════════════════════════════════════════════════════════
-   Projects — sticky stacking cards
-   All three cards in ONE .stack parent.
-   Sticky wrapper → no transforms.
-   motion.article (inside) → transforms only.
-   ══════════════════════════════════════════════════════════ */
+.projects { width: 100%; padding: 96px 0 64px; }
 
-.projects {
-  width: 100%;
-  background: transparent;
-  padding-bottom: 0;
-}
-
-/* ── Section header ── */
-.header {
-  text-align: center;
-  padding: 64px 60px 64px;
-}
+.header { max-width: 1280px; margin: 0 auto; padding: 0 48px 72px; }
 
 .heading {
-  font-family: var(--font-display);
-  font-optical-sizing: auto;
+  font-family: var(--font-headline);
   font-size: var(--size-section-title);
-  font-weight: 400;
-  font-style: normal;
-  line-height: 1.05;
-  letter-spacing: 0;
-  color: var(--color-ink);
-  margin-bottom: 16px;
-}
-
-.subheading {
-  font-family: var(--font-dm);
-  font-size: 1rem;
-  line-height: 1.65;
-  color: var(--color-ink-50);
-  max-width: 440px;
-  margin: 0 auto;
-}
-
-/* ── Stack container ── */
-.stack {
-  position: relative;
-  padding: 0 48px;
-  max-width: 1280px;
-  margin: 0 auto;
-  /* Clean exit after last card dwell */
-  padding-bottom: 64px;
-}
-
-/* ── Sticky wrapper: position:sticky lives HERE, no transforms ── */
-.cardSticky {
-  position: sticky;
-  height: calc(100vh - var(--navbar-height) - 40px);
-  max-height: 700px;
-  /* Each card dwells for 60vh before the next scrolls in */
-  margin-bottom: 60vh;
-}
-
-/* Last card gets its own dwell (30vh) so it doesn't vanish abruptly */
-.cardSticky:last-of-type { margin-bottom: 30vh; }
-
-/* ── Inner card: visual + transforms only, NO sticky ── */
-.card {
-  width: 100%;
-  height: 100%;
-  border-radius: 28px;
-  overflow: hidden;
-  display: grid;
-  grid-template-columns: 1fr 1.4fr;
-  gap: 0;
-  box-shadow: var(--shadow-card);
-  will-change: transform, opacity;
-  transition: box-shadow 0.3s;
-}
-
-.card:hover {
-  box-shadow:
-    0 4px 16px rgba(0,0,0,0.08),
-    0 24px 72px rgba(0,0,0,0.14);
-}
-
-/* ── Left: text ── */
-.textBlock {
-  padding: 44px 40px 44px 48px;
-  display: flex;
-  flex-direction: column;
-}
-
-.topRow {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  margin-bottom: 24px;
-}
-
-.cardNum {
-  font-family: var(--font-syne);
-  font-size: 0.75rem;
   font-weight: 800;
-  letter-spacing: 0.12em;
-  color: rgba(21,21,22,0.25);
-}
-
-.tags {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-}
-
-.tag {
-  font-family: var(--font-dm);
-  font-size: 0.625rem;
-  font-weight: 600;
-  letter-spacing: 0.02em;
-  color: rgba(21,21,22,0.5);
-  background: rgba(21,21,22,0.07);
-  padding: 4px 10px;
-  border-radius: 999px;
-}
-
-.cardTitle {
-  font-family: var(--font-syne);
-  font-size: clamp(1.75rem, 2.8vw, 2.75rem);
-  font-weight: 400;
-  font-style: normal;
-  line-height: 1.1;
-  letter-spacing: 0;
-  color: #151516;
-  margin-bottom: 8px;
-}
-
-.cardSubtitle {
-  font-family: var(--font-dm);
-  font-size: 0.9375rem;
-  font-weight: 500;
-  color: rgba(21,21,22,0.55);
+  line-height: 0.92;
+  letter-spacing: -0.05em;
+  color: var(--color-ink);
+  text-wrap: balance;
   margin-bottom: 20px;
-  line-height: 1.4;
 }
 
-.cardDesc {
-  font-family: var(--font-dm);
-  font-size: 0.9375rem;
-  line-height: 1.7;
-  color: rgba(21,21,22,0.70);
-  flex: 1;
+.subheading { font-size: 1.0625rem; line-height: 1.6; color: var(--color-ink-70); max-width: 46ch; }
+
+.stack { max-width: 1280px; margin: 0 auto; padding: 0 48px; display: grid; gap: 72px; }
+
+/* ── A page taped into the notebook ── */
+.page {
+  --ink-tint: var(--ink-l);
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr);
+  gap: clamp(28px, 4vw, 56px);
+  align-items: center;
+  padding: clamp(28px, 3.6vw, 48px);
+  background: var(--paper-fill);
+  border-radius: 5px;
+  box-shadow: var(--stacked);
+}
+:global(:root[data-theme='dark']) .page { --ink-tint: var(--tint); }
+
+.flip { grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); }
+.flip .media { order: -1; }
+
+/* Pages stack as you scroll, but only when a whole page fits on screen */
+@media (min-width: 1025px) and (min-height: 760px) {
+  .stack { gap: 38vh; }
+  .page { position: sticky; top: calc(var(--navbar-height) + 28px + var(--i) * 16px); }
 }
 
-.footer { margin-top: 32px; }
+.meta { display: flex; flex-wrap: wrap; gap: 6px 16px; color: var(--color-ink-70); }
+.num { color: var(--ink-tint); font-weight: 500; }
 
-.viewBtn {
+.name {
+  margin-top: 18px;
+  font-family: var(--font-headline);
+  font-size: clamp(3.25rem, 6.6vw, 5.75rem);
+  font-weight: 800;
+  line-height: 0.88;
+  letter-spacing: -0.055em;
+  color: var(--color-ink);
+}
+.title { margin-top: 16px; font-size: clamp(1.5rem, 2.4vw, 2rem); line-height: 1.12; color: var(--ink-tint); text-wrap: balance; }
+.blurb { margin-top: 14px; font-size: 1rem; line-height: 1.6; color: var(--color-ink-70); max-width: 48ch; }
+
+/* The numbers support the story, so they sit below it and stay smaller */
+.stats {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+  margin-top: 22px;
+  padding-top: 18px;
+  border-top: 1px dashed var(--color-ink-30);
+}
+.stats div { display: flex; flex-direction: column-reverse; justify-content: flex-end; gap: 4px; }
+.stats dd {
+  margin: 0;
+  font-family: var(--font-headline);
+  font-size: clamp(1.5rem, 2.2vw, 2rem);
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: -0.04em;
+  color: var(--color-ink);
+}
+.stats dt { font-size: 0.875rem; line-height: 1.3; color: var(--color-ink-70); }
+
+.cta {
   display: inline-flex;
   align-items: center;
-  gap: 8px;
-  font-family: var(--font-dm);
-  font-size: 0.9375rem;
-  font-weight: 700;
-  color: #151516;
-  text-decoration: none;
-  transition: gap 0.2s;
-  padding: 10px 0;
-  border-bottom: 1.5px solid rgba(21,21,22,0.2);
+  gap: 14px;
+  margin-top: 24px;
+  padding: 6px 6px 6px 22px;
+  border-radius: var(--radius-pill);
+  background: var(--color-ink);
+  color: var(--color-bg);
+  font-weight: 600;
+  transition: transform 0.25s var(--ease-expo);
 }
-
-.card:hover .viewBtn { gap: 16px; border-bottom-color: #151516; }
-
-/* The card is an <a> now, so the UA gives it cursor: pointer. Where the glass
-   pill stands in for the cursor, hide the native hand so both do not show. */
-@media (hover: hover) and (pointer: fine) {
-  .card { cursor: none; }
-}
-
-.card:focus-visible {
-  outline: 2px solid #151516;
-  outline-offset: 4px;
-}
-
-/* ── Right: browser mockup ── */
-.mockup {
-  display: flex;
-  flex-direction: column;
-  overflow: hidden;
-  border-radius: 0 28px 28px 0;
-}
-
-.mockupImage {
-  flex: 1;
-  min-height: 0;
-  width: 100%;
-  display: block;
-  /* Covers are ~1.7:1 but this window is near-square, so crop rather than
-     letterbox. All three covers centre their subject, so centre is safe. */
-  object-fit: cover;
-  object-position: center;
-}
-
-.mockupBar {
-  height: 36px;
-  flex-shrink: 0;
-  background: rgba(255,255,255,0.05);
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  padding: 0 14px;
-}
-
-.dot {
-  width: 11px; height: 11px;
+.cta:hover { transform: translateY(-2px); }
+.cta:focus-visible { outline: 2px solid var(--color-ink); outline-offset: 3px; }
+.arrow {
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
   border-radius: 50%;
-  flex-shrink: 0;
+  background: var(--tint);
+  color: #151516;
+  transition: transform 0.35s var(--ease-expo);
 }
+.cta:hover .arrow { transform: rotate(-45deg); }
 
-.addressBar {
-  flex: 1;
-  height: 18px;
-  border-radius: 4px;
-  background: rgba(255,255,255,0.06);
-  margin-left: 8px;
-}
-
-/* ── Responsive ── */
 @media (max-width: 1024px) {
-  .stack { padding: 0 28px; }
-  .header { padding: 72px 40px 48px; }
-  .textBlock { padding: 36px 32px; }
-  .card { grid-template-columns: 1fr 1fr; }
+  .header, .stack { padding-left: 28px; padding-right: 28px; }
+  .page, .flip { grid-template-columns: minmax(0, 1fr); }
+  .flip .media { order: 0; }
 }
-
-@media (max-width: 768px) {
-  .cardSticky {
-    height: auto;
-    min-height: calc(100vh - var(--navbar-height) - 40px);
-    max-height: none;
-  }
-  .card {
-    grid-template-columns: 1fr;
-    height: 100%;
-    min-height: calc(100vh - var(--navbar-height) - 40px);
-  }
-  .mockup { border-radius: 0 0 28px 28px; min-height: 240px; }
-  .header { padding: 60px 24px 40px; }
-  .stack { padding: 0 16px; }
-}
-
-@media (max-width: 480px) {
-  .textBlock { padding: 28px 24px; }
-  .cardTitle { font-size: 1.5rem; }
+@media (max-width: 640px) {
+  .projects { padding-top: 64px; }
+  .header { padding: 0 20px 48px; }
+  .stack { padding: 0 12px; gap: 48px; }
+  .page { padding: 36px 18px 18px; }
 }

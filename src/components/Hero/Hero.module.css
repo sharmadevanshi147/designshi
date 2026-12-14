@@ -1,7 +1,7 @@
 .hero {
   position: relative;
   width: 100%;
-  height: 100svh;
+  min-height: 100svh;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -39,12 +39,13 @@
   position: relative;
   z-index: 2;
   width: 100%;
-  height: 100%;
+  max-width: 1360px;
+  flex: 1;
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: 1.35fr 1fr;
   align-items: center;
   gap: 48px;
-  padding: var(--navbar-height) 64px 32px;
+  padding: calc(var(--navbar-height) + 24px) 64px 24px;
   box-sizing: border-box;
 }
 
@@ -52,11 +53,10 @@
 .leftCol {
   display: flex;
   flex-direction: column;
-  align-items: center;
+  align-items: flex-start;
   justify-content: center;
-  text-align: center;
+  text-align: left;
   min-width: 0;
-  overflow: hidden;
 }
 
 /* "Hi, I'm" */
@@ -73,23 +73,45 @@
 .nameWrap {
   width: 100%;
   overflow: hidden;
-  padding: 10px 0 14px;
-  margin: 6px 0 8px;
-  text-align: center;
+  padding: 0.5rem 0 0.75rem;
+  margin: 0;
 }
 
 .name {
   display: inline-block;
-  font-family: var(--font-display);
-  font-optical-sizing: auto;
-  font-style: normal;
-  font-weight: 400;
-  font-size: clamp(60px, 5.5vw, 100px);
-  line-height: 0.9;
-  letter-spacing: 0;
+  font-family: var(--font-headline);
+  font-weight: 800;
+  font-size: clamp(4rem, 10.2vw, 9.25rem);
+  line-height: 1;
+  letter-spacing: -0.055em;
   color: var(--color-ink);
   white-space: nowrap;
   vertical-align: middle;
+}
+
+/* ── van ↔ sign ── */
+.swapWrap { display: inline-block; perspective: 600px; vertical-align: top; }
+.swap { display: inline-block; transform-origin: 50% 50% -0.3em; }
+.swapPink {
+  color: var(--color-accent);
+  font-family: var(--font-display);
+  font-style: italic;
+  font-weight: 400;
+  font-variation-settings: 'SOFT' 100, 'WONK' 1, 'opsz' 144;
+  letter-spacing: -0.03em;
+  padding-left: .05em;
+}
+
+/* ── Statement ── */
+.statement {
+  font-family: var(--font-headline);
+  font-size: clamp(1.6rem, 2.9vw, 2.6rem);
+  font-weight: 700;
+  line-height: 1.04;
+  letter-spacing: -0.035em;
+  max-width: 19ch;
+  margin: 0 0 24px;
+  color: var(--color-ink);
 }
 
 /* ── Marquee ── */
@@ -146,7 +168,6 @@
   gap: 14px;
   margin-bottom: 24px;
   flex-wrap: wrap;
-  justify-content: center;
 }
 
 .ctaPrimary {
@@ -189,20 +210,6 @@
   transform: translateY(-2px);
 }
 
-/* Note */
-.note {
-  font-family: var(--font-body);
-  font-size: 0.875rem;
-  line-height: 1.7;
-  color: var(--color-ink-50);
-  text-align: center;
-}
-.noteSpark {
-  font-style: normal;
-  color: var(--color-accent);
-  -webkit-text-fill-color: var(--color-accent);
-}
-
 /* ── Right column: portrait ── */
 .rightCol {
   display: flex;
@@ -214,13 +221,14 @@
 }
 
 .portraitWrap {
+  position: relative;
   display: flex;
   max-width: 100%;
-  border-radius: 24px;
-  overflow: hidden;
-  box-shadow:
-    0 8px 32px rgba(0,0,0,0.10),
-    0 2px 8px rgba(0,0,0,0.06);
+  padding: 12px;
+  border-radius: 3px;
+  background: var(--grain), var(--print);
+  box-shadow: inset 0 1px 0 #fff, inset 0 0 0 1px rgba(122, 92, 54, 0.16), var(--drop-high);
+  transform: rotate(1.2deg);
 }
 
 .portraitImg {
@@ -229,10 +237,10 @@
   width: auto;
   height: auto;
   max-width: 100%;
-  max-height: min(700px, calc(100svh - var(--navbar-height) - 80px));
+  max-height: min(676px, calc(100svh - var(--navbar-height) - 224px));
   display: block;
   object-fit: contain;
-  border-radius: 24px;
+  border-radius: 1px;
 }
 
 /* ── Social sidebar — fixed, always visible ── */
@@ -259,6 +267,41 @@
   transition: background 0.18s, color 0.18s, transform 0.18s;
 }
 .socialLink:hover { background: var(--color-accent); color: #fff; border-color: transparent; transform: scale(1.1); }
+
+/* Below this there is no margin beside the cards to hold them; the nav and
+   footer carry the same links */
+@media (max-width: 1400px) { .socials { display: none; } }
+
+/* ── Impact numbers ── */
+.metrics {
+  position: relative;
+  z-index: 2;
+  list-style: none;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 24px;
+  width: calc(100% - 128px);
+  max-width: 1232px;
+  padding: 20px 0 32px;
+  border-top: 2px solid var(--color-ink);
+}
+.metrics li { display: grid; gap: 4px; align-content: start; }
+.metricValue {
+  font-family: var(--font-headline);
+  font-weight: 800;
+  font-size: clamp(2rem, 3.4vw, 3rem);
+  line-height: 1;
+  letter-spacing: -0.045em;
+  color: var(--color-ink);
+}
+.metrics li:first-child .metricValue { color: var(--color-accent-text); }
+.metricLabel { font-size: 0.875rem; line-height: 1.4; color: var(--color-ink-70); max-width: 26ch; }
+
+@media (max-width: 1024px) { .metrics { width: calc(100% - 96px); } }
+@media (max-width: 768px) {
+  .metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 22px 16px; }
+}
+@media (max-width: 640px) { .metrics { width: calc(100% - 40px); } }
 
 /* ── Scroll cue ── */
 .scrollCue {
@@ -296,48 +339,38 @@
 /* ── Responsive ── */
 @media (max-width: 1024px) {
   .heroGrid { padding-left: 48px; padding-right: 48px; gap: 32px; }
-  .socials { right: 16px; gap: 10px; }
 }
 
 @media (max-width: 768px) {
   .heroGrid {
     grid-template-columns: 1fr;
-    text-align: center;
-    gap: 40px;
+    gap: 32px;
   }
-  .rightCol { order: -1; }
   .portraitWrap { max-width: 320px; }
 }
 
 @media (max-width: 640px) {
   .heroGrid { padding-left: 24px; padding-right: 24px; }
-  .name { font-size: clamp(48px, 12vw, 72px); }
+  .name { font-size: clamp(3.75rem, 21vw, 7rem); }
   .decoBlob1, .decoBlob2 { display: none; }
-  .socials { display: none; }
-  .portraitWrap { max-width: 260px; }
 }
 
 /* ── Mobile: hero content centered in the viewport, portrait below it ── */
 @media (max-width: 480px) {
   .hero {
-    height: auto;
-    min-height: 100svh;
+    min-height: 0;
   }
 
   .heroGrid {
     grid-template-columns: 1fr;
     height: auto;
-    gap: 0;
-    padding: 0 20px 48px;
+    gap: 32px;
+    padding: calc(var(--navbar-height) + 40px) 20px 24px;
   }
 
   /* Fills the viewport so the hero content sits dead centre on load */
   .leftCol {
     order: 0;
-    min-height: 100svh;
-    padding-top: var(--navbar-height);
-    box-sizing: border-box;
-    overflow: visible;
   }
 
   /* Portrait comes after the hero, not above it */

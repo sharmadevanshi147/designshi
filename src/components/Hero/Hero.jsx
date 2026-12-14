@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react'
 import { motion, useReducedMotion, AnimatePresence } from 'framer-motion'
+import { METRICS, PERSON } from '../../data/content'
 import styles from './Hero.module.css'
 
 const EXPO = [0.16, 1, 0.3, 1]
@@ -8,13 +9,28 @@ const EXPO = [0.16, 1, 0.3, 1]
 const MARQUEE_ITEMS = [
   'AI First Product/UX Designer',
   'Turning Creative & Visual Thinking into User Scenarios',
-  '2 Years in Healthcare UX',
+  'From Enterprise Platforms to Consumer Apps',
   'Shipping in Code',
   'Experience with Different Industries',
 ]
 
-export default function Hero() {
+/* settled: skip the entrance, because the splash is what reveals the hero */
+export default function Hero({ settled = false }) {
   const shouldReduce = useReducedMotion()
+  const still = shouldReduce || settled
+  const [atFooter, setAtFooter] = useState(false)
+  const [scrolled, setScrolled] = useState(false)
+
+  useEffect(() => {
+    const footer = document.getElementById('contact')
+    if (!footer) return
+    const obs = new IntersectionObserver(([e]) => {
+      setAtFooter(e.isIntersecting)
+      if (e.isIntersecting) setScrolled(true)
+    }, { rootMargin: '0px 0px -30% 0px' })
+    obs.observe(footer)
+    return () => obs.disconnect()
+  }, [])
   const [morphed, setMorphed] = useState(false)
 
   /* Devanshi ↔ Designshi — loops continuously */
@@ -45,7 +61,7 @@ export default function Hero() {
           {/* Greeting */}
           <motion.span
             className={styles.greeting}
-            initial={shouldReduce ? false : { opacity: 0, y: 12 }}
+            initial={still ? false : { opacity: 0, y: 12 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: 0.3, duration: 0.7, ease: EXPO }}
           >
@@ -55,50 +71,45 @@ export default function Hero() {
           {/* Name */}
           <motion.div
             className={styles.nameWrap}
-            initial={shouldReduce ? false : { opacity: 0, filter: 'blur(32px)', scale: 0.97 }}
+            initial={still ? false : { opacity: 0, filter: 'blur(32px)', scale: 0.97 }}
             animate={{ opacity: 1, filter: 'blur(0px)', scale: 1 }}
             transition={{ delay: 0.55, duration: 1.6, ease: [0.25, 0.1, 0.25, 1] }}
             aria-label={morphed ? 'Designshi' : 'Devanshi'}
           >
             <span className={styles.name}>
               De
-              <AnimatePresence mode="popLayout" initial={false}>
-                {!morphed
-                  ? 'van'.split('').map((ch, i) => (
-                      <motion.span
-                        key={`v${i}`}
-                        style={{ display: 'inline-block' }}
-                        initial={{ opacity: 0, filter: 'blur(10px)', y: 8 }}
-                        animate={{ opacity: 1, filter: 'blur(0px)', y: 0 }}
-                        exit={{
-                          opacity: 0, filter: 'blur(10px)', y: -8,
-                          transition: { duration: 0.22, delay: (2 - i) * 0.04 },
-                        }}
-                        transition={{ duration: 0.45, delay: i * 0.07, ease: EXPO }}
-                      >{ch}</motion.span>
-                    ))
-                  : 'sign'.split('').map((ch, i) => (
-                      <motion.span
-                        key={`s${i}`}
-                        style={{ display: 'inline-block' }}
-                        initial={{ opacity: 0, filter: 'blur(10px)', y: 8 }}
-                        animate={{ opacity: 1, filter: 'blur(0px)', y: 0 }}
-                        exit={{
-                          opacity: 0, filter: 'blur(10px)', y: -8,
-                          transition: { duration: 0.22, delay: (3 - i) * 0.04 },
-                        }}
-                        transition={{ duration: 0.45, delay: i * 0.07, ease: EXPO }}
-                      >{ch}</motion.span>
-                    ))}
-              </AnimatePresence>
+              <span className={styles.swapWrap}>
+                <AnimatePresence mode="popLayout" initial={false}>
+                  <motion.span
+                    key={morphed ? 'sign' : 'van'}
+                    className={`${styles.swap} ${morphed ? styles.swapPink : ''}`}
+                    initial={{ y: '0.9em', opacity: 0, rotateX: -70 }}
+                    animate={{ y: 0, opacity: 1, rotateX: 0 }}
+                    exit={{ y: '-0.9em', opacity: 0, rotateX: 70 }}
+                    transition={{ duration: 0.6, ease: EXPO }}
+                  >
+                    {morphed ? 'sign' : 'van'}
+                  </motion.span>
+                </AnimatePresence>
+              </span>
               shi
             </span>
           </motion.div>
 
+          <motion.h1
+            className={styles.statement}
+            initial={still ? false : { opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ delay: 0.9, duration: 0.8, ease: EXPO }}
+          >
+            <span className="sr-only">Devanshi Sharma. </span>
+            I design complex software that feels <em className="serif">human</em>, and ship it as code.
+          </motion.h1>
+
           {/* Marquee tagline */}
           <motion.div
             className={styles.marqueeWrap}
-            initial={shouldReduce ? false : { opacity: 0 }}
+            initial={still ? false : { opacity: 0 }}
             animate={{ opacity: 1 }}
             transition={{ delay: 1.2, duration: 0.7 }}
             aria-hidden="true"
@@ -116,7 +127,7 @@ export default function Hero() {
           {/* CTAs */}
           <motion.div
             className={styles.ctas}
-            initial={shouldReduce ? false : { opacity: 0, y: 20 }}
+            initial={still ? false : { opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: 1.5, duration: 0.6, ease: EXPO }}
           >
@@ -140,28 +151,19 @@ export default function Hero() {
             </a>
           </motion.div>
 
-          {/* Note */}
-          <motion.p
-            className={styles.note}
-            initial={shouldReduce ? false : { opacity: 0 }}
-            animate={{ opacity: 1 }}
-            transition={{ delay: 2.0, duration: 0.8 }}
-          >
-            Designed with care, Pursuing each workflow like a dream{' '}
-            <em className={styles.noteSpark}>✦</em>
-          </motion.p>
         </div>
 
         {/* ── Right column: portrait image ── */}
         <motion.div
           className={styles.rightCol}
-          initial={shouldReduce ? false : { opacity: 0, x: 40, scale: 0.96 }}
+          initial={still ? false : { opacity: 0, x: 40, scale: 0.96 }}
           animate={{ opacity: 1, x: 0, scale: 1 }}
           transition={{ delay: 0.6, duration: 1.2, ease: EXPO }}
         >
           <div className={styles.portraitWrap}>
+            <span className="tape" aria-hidden="true" />
             <img
-              src="/designshi/hero-portrait.jpg"
+              src={PERSON.portrait}
               alt="Devanshi Sharma"
               className={styles.portraitImg}
             />
@@ -170,12 +172,28 @@ export default function Hero() {
 
       </div>
 
-      {/* ── Social strip — fixed, always visible ── */}
+      {/* ── Impact first: the four numbers to leave with ── */}
+      <motion.ul
+        className={styles.metrics}
+        aria-label="Highlights"
+        initial={still ? false : { opacity: 0, y: 24 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ delay: 1.3, duration: 0.8, ease: EXPO }}
+      >
+        {METRICS.map(m => (
+          <li key={m.value}>
+            <span className={styles.metricValue}>{m.value}</span>
+            <span className={styles.metricLabel}>{m.label}</span>
+          </li>
+        ))}
+      </motion.ul>
+
+      {/* ── Social strip — fixed until the footer, which has the same links ── */}
       <motion.div
         className={styles.socials}
-        initial={shouldReduce ? false : { opacity: 0, x: 20 }}
-        animate={{ opacity: 1, x: 0 }}
-        transition={{ delay: 1.4, duration: 0.6, ease: EXPO }}
+        initial={still ? false : { opacity: 0, x: 20 }}
+        animate={atFooter ? { opacity: 0, x: 20, transitionEnd: { visibility: 'hidden' } } : { visibility: 'visible', opacity: 1, x: 0 }}
+        transition={{ delay: atFooter || scrolled ? 0 : 1.4, duration: 0.6, ease: EXPO }}
       >
         {[
           {

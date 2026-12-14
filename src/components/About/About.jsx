@@ -1,107 +1,54 @@
-import { useRef } from 'react'
-import { motion, useInView, useReducedMotion } from 'framer-motion'
-import Tape from './Tape'
+import { motion, useReducedMotion } from 'framer-motion'
+import { PERSON, SKILLS } from '../../data/content'
 import styles from './About.module.css'
 
 const EXPO = [0.16, 1, 0.3, 1]
 
-const SKILLS = [
-  'AI Based UX Development', 'AI Experimentation',
-  'Rapid Prototyping', 'Low Fidelity Designs',
-  'User Research', 'Design Systems', 'Heuristic Audits',
-  'Wireframing', 'User Flow Creation & Analysis',
-  'High Fidelity Design', 'Problem Solving',
-  'VBC Centric Workflows', 'DPC Centric Workflows',
-  'HTML · CSS · JS', 'Figma',
-  'Information Architecture', 'Usability Testing', 'Claude Code',
-]
-
 export default function About() {
-  const ref = useRef(null)
-  const inView = useInView(ref, { once: true, margin: '-8% 0px' })
-  const shouldReduce = useReducedMotion()
-  const animate = shouldReduce ? 'visible' : inView ? 'visible' : 'hidden'
-
-  const container = {
-    hidden: {},
-    visible: { transition: { staggerChildren: 0.12, delayChildren: 0.05 } },
-  }
-  const fadeUp = {
-    hidden:  { y: 40, opacity: 0 },
-    visible: { y: 0, opacity: 1, transition: { duration: 0.8, ease: EXPO } },
-  }
-  const pop = {
-    hidden:  { scale: 0.88, opacity: 0 },
-    visible: { scale: 1, opacity: 1, transition: { type: 'spring', stiffness: 80, damping: 14 } },
-  }
+  const reduce = useReducedMotion()
+  const reveal = (delay = 0) => ({
+    initial: reduce ? false : { opacity: 0, y: 28 },
+    whileInView: { opacity: 1, y: 0 },
+    viewport: { once: true, margin: '-8% 0px' },
+    transition: { duration: 0.8, ease: EXPO, delay },
+  })
 
   return (
-    <section ref={ref} className={styles.about} id="about" aria-label="About me">
+    <section className={styles.about} id="about" aria-labelledby="about-title">
+      <motion.h2 id="about-title" className={styles.heading} {...reveal()}>
+        I design for the person <span className="serif">behind the screen</span>.
+      </motion.h2>
 
-      {/* ── Card + tape ── */}
-      <div className={styles.cardWrap}>
-        <div className={styles.tapeHolder} aria-hidden="true"><Tape /></div>
-
-        <motion.div
-          className={styles.card}
-          variants={container}
-          initial={shouldReduce ? 'visible' : 'hidden'}
-          animate={animate}
-        >
-          {/* Left: bio */}
-          <div className={styles.left}>
-            <motion.h2 className={styles.sectionHeading} variants={fadeUp}>
-              About me
-            </motion.h2>
-
-            <motion.p className={styles.bio} variants={fadeUp}>
-              I design complex healthcare experiences that feel <em>human</em> — thinking about
-              everything a user feels <em>because</em> of the product, not just while using it.
-              My process starts with analysing the problem statement, visualising the persona
-              working on the workflow and creating each detail keeping each step of the actual
-              user in mind.
-            </motion.p>
-
-            <motion.p className={styles.bodyCopy} variants={fadeUp}>
-              2+ years deep in healthcare UX, startups, and freelance. Currently{' '}
-              <strong>expanding design systems</strong>, creating outcomes oriented healthcare
-              workflows and running heuristic audits at Fold Health.
-            </motion.p>
-
-            <motion.div className={styles.actions} variants={pop}>
-              <a
-                href="/designshi/resume.pdf"
-                target="_blank"
-                rel="noopener noreferrer"
-                className={styles.btnDownload}
-              >
-                <svg width="15" height="15" viewBox="0 0 24 24" fill="none"
-                  stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" aria-hidden="true">
-                  <path d="M12 15V3"/><path d="M7 10l5 5 5-5"/><path d="M3 19h18"/>
-                </svg>
-                Download Resume
-              </a>
-            </motion.div>
-          </div>
-
-          {/* Right: skills */}
-          <div className={styles.right}>
-            <motion.p className={styles.label} variants={fadeUp}>What I do</motion.p>
-            <motion.div className={styles.skillGrid} variants={fadeUp}>
-              {SKILLS.map((s, i) => (
-                <motion.span
-                  key={s}
-                  className={styles.skill}
-                  initial={shouldReduce ? false : { scale: 0.85, opacity: 0 }}
-                  animate={inView || shouldReduce ? { scale: 1, opacity: 1 } : {}}
-                  transition={{ delay: 0.3 + i * 0.05, duration: 0.4, ease: EXPO }}
-                >
-                  {s}
-                </motion.span>
-              ))}
-            </motion.div>
-          </div>
+      <div className={styles.story}>
+        <motion.p className={styles.bio} {...reveal(0.05)}>
+          I design complex products that feel <em className="serif">human</em>, thinking about everything
+          a user feels because of the product, not just while using it.
+        </motion.p>
+        <motion.div className={styles.more} {...reveal(0.12)}>
+          <p>
+            I start by taking the problem apart and picturing the person working on the workflow.
+            Then I shape each detail around every step they take.
+          </p>
+          <p>
+            2+ years across enterprise SaaS, startups and freelance. Currently <b>expanding design
+            systems</b>, creating outcome-oriented workflows and running heuristic audits at Fold Health.
+          </p>
+          <a className={styles.resume} href={PERSON.resume} target="_blank" rel="noopener noreferrer">
+            Download résumé <span aria-hidden="true">↓</span>
+          </a>
         </motion.div>
+      </div>
+
+      <div className={styles.kit}>
+        <h3 className={styles.kitTitle}>What’s in my <span className="serif">pencil case</span></h3>
+        <div className={styles.groups}>
+          {SKILLS.map((g, i) => (
+            <motion.div key={g.group} className={styles.group} {...reveal(i * 0.07)}>
+              <h4>{g.group}</h4>
+              <ul>{g.items.map(it => <li key={it}>{it}</li>)}</ul>
+            </motion.div>
+          ))}
+        </div>
       </div>
     </section>
   )

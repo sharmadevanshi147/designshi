@@ -6,16 +6,15 @@ import Navbar        from './components/Navbar/Navbar'
 import Hero          from './components/Hero/Hero'
 import About         from './components/About/About'
 import Projects      from './components/Projects/Projects'
-import Photobook     from './components/Photobook/Photobook'
+import FilmStrip     from './components/FilmStrip/FilmStrip'
 import DesignProcess from './components/DesignProcess/DesignProcess'
-import { lazy, Suspense, useLayoutEffect } from 'react'
+import GitHubActivity from './components/GitHubActivity/GitHubActivity'
+import Splash, { shouldSplash } from './components/Splash/Splash'
+import { lazy, Suspense, useLayoutEffect, useState } from 'react'
 import Experience          from './components/Experience/Experience'
 import Footer              from './components/Footer/Footer'
 const BriefToExperience = lazy(() => import('./components/BriefToExperience/BriefToExperience'))
-import ProjectPage   from './pages/ProjectPage/ProjectPage'
-import GoodreadsCaseStudy from './pages/GoodreadsCaseStudy/GoodreadsCaseStudy'
-import FoldHealthCaseStudy from './pages/FoldHealthCaseStudy/FoldHealthCaseStudy'
-import BalnceCaseStudy from './pages/BalnceCaseStudy/BalnceCaseStudy'
+import CaseStudy     from './pages/CaseStudy/CaseStudy'
 
 /*
   Client-side navigation leaves the scroll offset alone, so clicking a project
@@ -52,15 +51,19 @@ function ScrollToTop() {
 }
 
 function HomePage() {
+  const [splash, setSplash] = useState(shouldSplash)
+
   return (
     <>
+      {splash && <Splash onDone={() => setSplash(false)} />}
       <Navbar />
       <main>
-        <Hero />
+        <Hero settled={splash} />
         <About />
         <Projects />
-        <Photobook />
+        <FilmStrip />
         <DesignProcess />
+        <GitHubActivity />
         <Experience />
         <Suspense fallback={null}>
           <BriefToExperience />
@@ -80,10 +83,7 @@ export default function App() {
           <Cursor />
           <Routes>
             <Route path="/"               element={<HomePage />} />
-            <Route path="/projects/goodreads" element={<><Navbar /><GoodreadsCaseStudy /></>} />
-            <Route path="/projects/foldhealth" element={<><Navbar /><FoldHealthCaseStudy /></>} />
-            <Route path="/projects/balnce" element={<><Navbar /><BalnceCaseStudy /></>} />
-            <Route path="/projects/:slug" element={<><Navbar /><ProjectPage /></>} />
+            <Route path="/projects/:slug" element={<><Navbar /><CaseStudy /></>} />
             <Route path="*"               element={<HomePage />} />
           </Routes>
         </CursorProvider>
